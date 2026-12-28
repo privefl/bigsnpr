@@ -58,6 +58,13 @@ test_that("same as with intermediate FBM", {
     snp_attach() %>%
     .$genotypes
   expect_equal(prod3, G2[] %*% beta)
+
+  replicate(10, {
+    set.seed(1)
+    prod4 <- snp_prodBGEN(bgen_file, beta, list(IDs), read_as = "random",
+                          ncores = 2)
+    expect_equal(prod4, prod3)
+  })
 })
 
 ################################################################################

@@ -144,6 +144,17 @@ test_that("read as random hard calls", {
   expect_equal(unname(lm_coef), c(0, 1), tolerance = 1e-3)
 })
 
+test_that("random hard calls are the same with multiple cores", {
+  read_random <- function(ncores) {
+    set.seed(1)
+    test <- snp_readBGEN(bgen_file, tempfile(), list(IDs), read_as = "random",
+                         ncores = ncores)
+    snp_attach(test)$genotypes[]
+  }
+  true <- read_random(ncores = 1)
+  replicate(10, expect_identical(read_random(ncores = 2), true))
+})
+
 ################################################################################
 
 test_that("work with duplicated variants or individuals", {

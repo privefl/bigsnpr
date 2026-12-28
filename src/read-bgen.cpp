@@ -65,7 +65,21 @@ std::string read_variant(std::ifstream * ptr_stream,
       double f_ij = 4 * p0 + p1;
       af += e_ij;
       num += 255 * f_ij - e_ij * e_ij;
-      ptr_mat[i] = dosage ? decode[2 * p0 + p1] : sample_from_prob_uchar(p0, p1);
+      if (dosage) ptr_mat[i] = decode[2 * p0 + p1];
+    }
+  }
+
+  if (!dosage) {
+    // R's random number generator is not thread-safe;
+    // and drawing in order gives the same results for any 'ncores'
+    #pragma omp ordered
+    for (int i = 0; i < n; i++) {
+      int i_G = ind_row[i];
+      if (buffer_out[8 + i_G] < 0x80) {
+        int i_prblt = 10 + N + 2 * i_G;
+        ptr_mat[i] = sample_from_prob_uchar(buffer_out[i_prblt],
+                                            buffer_out[i_prblt + 1]);
+      }
     }
   }
 
@@ -109,7 +123,7 @@ List read_bgen(std::string filename,
     if (!stream) Rcpp::stop("Error while opening '%s'.", filename);
 
     // read variants one by one
-    #pragma omp for
+    #pragma omp for ordered schedule(dynamic, 1)
     for (int k = 0; k < K; k++) {
       stream.seekg(offsets[k]);
       std::size_t j = ind_col[k] - 1;

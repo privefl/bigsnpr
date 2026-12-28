@@ -141,4 +141,22 @@ test_that("fast imputation (simple) works", {
                snp_fastImputeSimple(G, method = "mean2", ncores = 2)[])
 })
 
+test_that("random imputation is the same with multiple cores", {
+
+  # alternating rare and common variants
+  af <- rep(c(0.01, 0.5), 250)
+  mat <- sapply(af, function(p) rbinom(500, size = 2, prob = p))
+  mat[sample(length(mat), length(mat) / 20)] <- 3
+
+  impute_random <- function(ncores) {
+    G <- FBM.code256(500, 500, code = CODE_012, init = as.raw(mat))
+    set.seed(1)
+    snp_fastImputeSimple(G, method = "random", ncores = ncores)[]
+  }
+
+  true <- impute_random(ncores = 1)
+  expect_false(anyNA(true))
+  replicate(10, expect_identical(impute_random(ncores = 2), true))
+})
+
 ################################################################################
