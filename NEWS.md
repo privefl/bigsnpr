@@ -1,3 +1,11 @@
+## bigsnpr 1.13.0
+
+- Fix wrong genotypes from `snp_fastImputeSimple(method = "random")` when using `ncores > 1` (since v1.3.1). Missing values could be imputed using the allele frequency of another variant, which can give far too many minor alleles for rare variants. **If you used this, please redo the imputation and the analyses based on it.** Other methods and `ncores = 1` are not affected.
+
+- With `read_as = "random"` and `ncores > 1`, results of `snp_readBGEN()` and `snp_prodBGEN()` were not reproducible, even when using `set.seed()`. No bias was found in these results, so there should be no need to redo them.
+
+- For these three functions, using `set.seed()` now gives the same results for any `ncores` (and the same as before for `ncores = 1`).
+
 ## bigsnpr 1.12.20
 
 - Check that parameters ind.row/ind.col are not `NULL`.
