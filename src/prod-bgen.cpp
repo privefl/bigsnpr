@@ -57,7 +57,21 @@ void read_variant(std::ifstream * ptr_stream,
       // probabilities * 255
       unsigned char p0 = buffer_out[i_prblt];
       unsigned char p1 = buffer_out[i_prblt + 1];
-      X(i, j) = dosage ? decode[2 * p0 + p1] : sample_from_prob_dbl(p0, p1);
+      if (dosage) X(i, j) = decode[2 * p0 + p1];
+    }
+  }
+
+  if (!dosage) {
+    // R's random number generator is not thread-safe;
+    // and drawing in order gives the same results for any 'ncores'
+    #pragma omp ordered
+    for (int i = 0; i < n; i++) {
+      int i_G = ind_row[i];
+      if (buffer_out[8 + i_G] < 0x80) {
+        int i_prblt = 10 + N + 2 * i_G;
+        X(i, j) = sample_from_prob_dbl(buffer_out[i_prblt],
+                                       buffer_out[i_prblt + 1]);
+      }
     }
   }
 
@@ -86,7 +100,7 @@ arma::mat& extract_submat_bgen(std::string filename,
     if (!stream) Rcpp::stop("Error while opening '%s'.", filename);
 
     // read variants into X
-    #pragma omp for
+    #pragma omp for ordered schedule(dynamic, 1)
     for (int j = 0; j < m; j++) {
       stream.seekg(offsets[j]);
       read_variant(&stream, X, j, ind_row, decode, dosage, N);

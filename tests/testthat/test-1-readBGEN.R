@@ -129,9 +129,10 @@ test_that("works with multiple files", {
 
 test_that("read as random hard calls", {
   skip_on_covr()
-  G <- snp_attach(snp_readBGEN(bgen_file, tempfile(), list(IDs)))$genotypes[]
+  ind_row <- sample(500)
+  G <- snp_attach(snp_readBGEN(bgen_file, tempfile(), list(IDs), ind_row))$genotypes[]
   all_G <- replicate(50, simplify = FALSE, {
-    test <- snp_readBGEN(bgen_file, tempfile(), list(IDs), read_as = "random")
+    test <- snp_readBGEN(bgen_file, tempfile(), list(IDs), ind_row, read_as = "random")
     snp_attach(test)$genotypes[]
   })
   expect_false(any(sapply(all_G[-1], identical, all_G[[1]])))
@@ -142,6 +143,17 @@ test_that("read as random hard calls", {
   expect_equal(G_mean[!is.na(G)], G[!is.na(G)], tolerance = 0.2)
   lm_coef <- stats::lm(G_mean[!is.na(G)] ~ G[!is.na(G)])$coef
   expect_equal(unname(lm_coef), c(0, 1), tolerance = 1e-3)
+})
+
+test_that("random hard calls are the same with multiple cores", {
+  read_random <- function(ncores) {
+    set.seed(1)
+    test <- snp_readBGEN(bgen_file, tempfile(), list(IDs), read_as = "random",
+                         ncores = ncores)
+    snp_attach(test)$genotypes[]
+  }
+  true <- read_random(ncores = 1)
+  replicate(10, expect_identical(read_random(ncores = 2), true))
 })
 
 ################################################################################

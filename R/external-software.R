@@ -60,8 +60,8 @@ download_plink <- function(dir = tempdir(), overwrite = FALSE, verbose = TRUE) {
 
   plink.names <- get_pattern(
     x = readLines("https://www.cog-genomics.org/plink2"),
-    # http://s3.amazonaws.com/plink1-assets/plink_linux_x86_64_20190304.zip
-    pattern = ".*(http[s]*://s3.amazonaws.com/plink1-assets/plink_.+?\\.zip).*"
+    # https://github.com/chrchang/plink-ng/releases/download/v1.9.2/plink_linux_x86_64.zip
+    pattern = ".*(http[s]*://github.com/chrchang/plink-ng/releases/.+?/plink_.+?\\.zip).*"
   )
   plink.builds <- data.frame(
     url  = sub("^http://", "https://", plink.names),

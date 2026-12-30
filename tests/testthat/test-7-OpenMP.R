@@ -4,7 +4,7 @@ context("OPENMP")  # Basically, test if any crash..
 
 skip_if(is_cran)
 skip_on_covr()
-skip_if_not(isTRUE(RhpcBLASctl::omp_get_num_procs() > 1))
+skip_if_not(bigsnpr:::nb_cores_omp() > 1)
 
 ################################################################################
 
@@ -279,7 +279,7 @@ test_that("parallel snp_fastImputeSimple() works", {
     GNA <- big_copy(G)
     ind <- sort(sample(length(GNA), length(GNA) / 100)); GNA[ind] <- 3
     method <- sample(c("mode", "mean0", "mean2", "random"), 1)
-    G2 <- snp_fastImputeSimple(G, method = method, ncores = 2)
+    G2 <- snp_fastImputeSimple(GNA, method = method, ncores = 2)
     sum(big_counts(G2)[4, ])
   })
 

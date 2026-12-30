@@ -51,13 +51,21 @@ test_that("same as with intermediate FBM", {
   expect_equal(ncol(prod3), 1)
   expect_equal(prod3, prod1[, 1, drop = FALSE])
 
+  ind_row <- sample(500)
   set.seed(1)
-  prod3 <- snp_prodBGEN(bgen_file, beta, list(IDs), read_as = "random")
+  prod3 <- snp_prodBGEN(bgen_file, beta, list(IDs), ind_row, read_as = "random")
   set.seed(1)
-  G2 <- snp_readBGEN(bgen_file, tempfile(), list(IDs), read_as = "random") %>%
+  G2 <- snp_readBGEN(bgen_file, tempfile(), list(IDs), ind_row, read_as = "random") %>%
     snp_attach() %>%
     .$genotypes
   expect_equal(prod3, G2[] %*% beta)
+
+  replicate(10, {
+    set.seed(1)
+    prod4 <- snp_prodBGEN(bgen_file, beta, list(IDs), ind_row, read_as = "random",
+                          ncores = 2)
+    expect_equal(prod4, prod3)
+  })
 })
 
 ################################################################################

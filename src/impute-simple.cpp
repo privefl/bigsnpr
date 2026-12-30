@@ -20,7 +20,7 @@ void impute(Environment BM, int method, int ncores) {
     std::vector<size_t> ind_na; ind_na.reserve(n);
     unsigned char imputed;
 
-    #pragma omp for
+    #pragma omp for ordered schedule(dynamic, 1)
     for (size_t j = 0; j < m; j++) {
 
       int c1 = 0, c2 = 0, c = n;
@@ -46,6 +46,9 @@ void impute(Environment BM, int method, int ncores) {
 
         if (method == 4) { // sample according to allele frequency
           double af = (0.5 * c1 + c2) / c;
+          // R's random number generator is not thread-safe;
+          // and drawing in order gives the same results for any 'ncores'
+          #pragma omp ordered
           for (auto& k : ind_na) macc(k, j) = ::Rf_rbinom(2, af) + 4;
         } else {
           if (method == 1) { // mode
