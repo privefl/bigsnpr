@@ -97,6 +97,10 @@ multLinReg <- function(obj, ind_row, ind_col, U, ncores = 1L) {
     .Call(`_bigsnpr_multLinReg`, obj, ind_row, ind_col, U, ncores)
 }
 
+nb_cores_omp <- function() {
+    .Call(`_bigsnpr_nb_cores_omp`)
+}
+
 extract_submat_bgen <- function(filename, offsets, X, ind_row, decode, dosage, N, ncores) {
     .Call(`_bigsnpr_extract_submat_bgen`, filename, offsets, X, ind_row, decode, dosage, N, ncores)
 }

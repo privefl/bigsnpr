@@ -4,7 +4,7 @@ context("OPENMP")  # Basically, test if any crash..
 
 skip_if(is_cran)
 skip_on_covr()
-skip_if_not(isTRUE(RhpcBLASctl::omp_get_num_procs() > 1))
+skip_if_not(bigsnpr:::nb_cores_omp() > 1)
 
 ################################################################################
 
