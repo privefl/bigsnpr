@@ -192,7 +192,7 @@ same_ref <- function(ref1, alt1, ref2, alt2) {
       NA, NA, NA, NA, TRUE, NA, NA, NA, FALSE, NA, NA, TRUE, NA, NA, NA, NA, NA,
       NA, FALSE, NA, NA, TRUE, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,
       NA, NA, NA, NA, NA),
-    .Dim = rep(4, 4), .Dimnames = rep(list(c("A", "C", "T", "G")), 4)
+    dim = rep(4, 4), dimnames = rep(list(c("A", "C", "T", "G")), 4)
   )
 
   to_decode <- do.call("cbind", lapply(list(ref1, alt1, ref2, alt2), as.character))
