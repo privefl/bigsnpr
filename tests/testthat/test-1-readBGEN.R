@@ -129,9 +129,10 @@ test_that("works with multiple files", {
 
 test_that("read as random hard calls", {
   skip_on_covr()
-  G <- snp_attach(snp_readBGEN(bgen_file, tempfile(), list(IDs)))$genotypes[]
+  ind_row <- sample(500)
+  G <- snp_attach(snp_readBGEN(bgen_file, tempfile(), list(IDs), ind_row))$genotypes[]
   all_G <- replicate(50, simplify = FALSE, {
-    test <- snp_readBGEN(bgen_file, tempfile(), list(IDs), read_as = "random")
+    test <- snp_readBGEN(bgen_file, tempfile(), list(IDs), ind_row, read_as = "random")
     snp_attach(test)$genotypes[]
   })
   expect_false(any(sapply(all_G[-1], identical, all_G[[1]])))
