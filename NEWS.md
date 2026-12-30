@@ -6,6 +6,8 @@
 
 - For these three functions, using `set.seed()` now gives the same results for any `ncores` (and the same as before for `ncores = 1`).
 
+- Cope with new PLINK 1.9 URLs in `download_plink()`.
+
 ## bigsnpr 1.12.20
 
 - Check that parameters ind.row/ind.col are not `NULL`.
